@@ -1,0 +1,303 @@
+{% extends 'base2.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+
+{% if user %}
+<!-- Welcome heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Welcome back, {{ user.first_name }}!</h1>
+    <div>
+        <a href="{% url 'my_finances:balance_create' %}" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm mr-2">
+            <i class="fas fa-plus fa-sm text-white-50"></i> Add Balance
+        </a>
+        <a href="{% url 'my_finances:income_create' %}" class="d-none d-sm-inline-block btn btn-sm btn-success shadow-sm mr-2">
+            <i class="fas fa-plus fa-sm text-white-50"></i> Add Income
+        </a>
+        <a href="{% url 'my_finances:outcome_create' %}" class="d-none d-sm-inline-block btn btn-sm btn-warning shadow-sm">
+            <i class="fas fa-plus fa-sm text-white-50"></i> Add Outcome
+        </a>
+    </div>
+</div>
+
+<!-- Summary Cards Row -->
+<div class="row">
+
+    <!-- Current Balance Card -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Current Balance</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {% if last_balance %}
+                                ${{ last_balance.value|floatformat:2|intcomma }}
+                            {% else %}
+                                <span class="text-muted small">No balance yet</span>
+                            {% endif %}
+                        </div>
+                        <div class="text-black-50 small">
+                            {% if last_balance %}as of {{ last_balance.date|date:"d M Y" }}{% endif %}
+                        </div>
+                    </div>
+                    <div class="col-auto"><i class="fas fa-wallet fa-2x text-gray-300"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Income Card -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Total Income</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">${{ total_income|floatformat:2|intcomma }}</div>
+                        <div class="text-black-50 small">all recorded income</div>
+                    </div>
+                    <div class="col-auto"><i class="fas fa-arrow-up fa-2x text-gray-300"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Outcome Card -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Total Outcome</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">${{ total_outcome|floatformat:2|intcomma }}</div>
+                        <div class="text-black-50 small">all recorded expenses</div>
+                    </div>
+                    <div class="col-auto"><i class="fas fa-arrow-down fa-2x text-gray-300"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Savings Card -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Total Savings</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">${{ total_savings|floatformat:2|intcomma }}</div>
+                        <div class="text-black-50 small">{{ savings_accounts.count }} account{{ savings_accounts.count|pluralize }}</div>
+                    </div>
+                    <div class="col-auto"><i class="fas fa-piggy-bank fa-2x text-gray-300"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Quick Actions + Savings Accounts Row -->
+<div class="row">
+
+    <!-- Quick Actions -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-bolt mr-1"></i> Quick Actions</h6>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'my_finances:balance_create' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fas fa-plus-circle text-primary mr-3"></i> Add Balance Record
+                    </a>
+                    <a href="{% url 'my_finances:income_create' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fas fa-plus-circle text-success mr-3"></i> Add Income
+                    </a>
+                    <a href="{% url 'my_finances:outcome_create' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fas fa-plus-circle text-warning mr-3"></i> Add Outcome / Expense
+                    </a>
+                    <a href="{% url 'savings_section:savings_create' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fas fa-plus-circle text-info mr-3"></i> Create Savings Account
+                    </a>
+                    <a href="{% url 'savings_section:deposit_create' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fas fa-plus-circle text-info mr-3"></i> Add Deposit to Savings
+                    </a>
+                    <a href="{% url 'savings_section:withdrawal_create' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fas fa-minus-circle text-danger mr-3"></i> Add Withdrawal
+                    </a>
+                    <a href="{% url 'budget_section:budget_create' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fas fa-plus-circle text-secondary mr-3"></i> Create Budget
+                    </a>
+                    <a href="{% url 'budget_section:transaction_create' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fas fa-plus-circle text-secondary mr-3"></i> Add Transaction
+                    </a>
+                    <a href="{% url 'my_finances:current_period' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fas fa-chart-line text-primary mr-3"></i> Finance Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Savings Accounts Summary -->
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-piggy-bank mr-1"></i> Your Savings Accounts</h6>
+                <a href="{% url 'savings_section:savings_create' %}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus fa-sm"></i> New
+                </a>
+            </div>
+            <div class="card-body">
+                {% if savings_accounts %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>Account Name</th>
+                                    <th>Opening Balance</th>
+                                    <th>Description</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for account in savings_accounts %}
+                                <tr>
+                                    <td><strong>{{ account.name }}</strong></td>
+                                    <td>${{ account.balance|floatformat:2|intcomma }}</td>
+                                    <td>{{ account.description|default:"-" }}</td>
+                                    <td>
+                                        <a href="{% url 'savings_section:savings_summary' account.slug %}" class="btn btn-xs btn-info btn-sm">
+                                            <i class="fas fa-chart-bar"></i> Dashboard
+                                        </a>
+                                        <a href="{% url 'savings_section:savings_detail' account.slug %}" class="btn btn-xs btn-secondary btn-sm">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-piggy-bank fa-3x text-gray-300 mb-3"></i>
+                        <p class="text-muted">No savings accounts yet.</p>
+                        <a href="{% url 'savings_section:savings_create' %}" class="btn btn-primary btn-sm">Create your first savings account</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Recent Activity Row -->
+<div class="row">
+
+    <!-- Recent Income -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-success"><i class="fas fa-arrow-up mr-1"></i> Recent Income</h6>
+                <a href="{% url 'my_finances:income_list' %}" class="btn btn-sm btn-outline-success">View All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_income %}
+                    <ul class="list-group list-group-flush">
+                        {% for item in recent_income %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge badge-success badge-pill mr-1">{{ item.get_type_display }}</span>
+                                <small class="text-muted">{{ item.date|date:"d M" }}</small>
+                            </div>
+                            <strong class="text-success">${{ item.value|floatformat:2 }}</strong>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="text-center py-3">
+                        <small class="text-muted">No income recorded yet.</small><br>
+                        <a href="{% url 'my_finances:income_create' %}" class="btn btn-sm btn-success mt-2">Add Income</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Outcome -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-warning"><i class="fas fa-arrow-down mr-1"></i> Recent Expenses</h6>
+                <a href="{% url 'my_finances:outcome_list' %}" class="btn btn-sm btn-outline-warning">View All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_outcome %}
+                    <ul class="list-group list-group-flush">
+                        {% for item in recent_outcome %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge badge-warning badge-pill mr-1">{{ item.get_type_display }}</span>
+                                <small class="text-muted">{{ item.date|date:"d M" }}</small>
+                            </div>
+                            <strong class="text-warning">${{ item.value|floatformat:2 }}</strong>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="text-center py-3">
+                        <small class="text-muted">No expenses recorded yet.</small><br>
+                        <a href="{% url 'my_finances:outcome_create' %}" class="btn btn-sm btn-warning mt-2">Add Expense</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Budget Transactions -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-secondary"><i class="fas fa-receipt mr-1"></i> Recent Transactions</h6>
+                <a href="{% url 'budget_section:transaction_list' %}" class="btn btn-sm btn-outline-secondary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_transactions %}
+                    <ul class="list-group list-group-flush">
+                        {% for t in recent_transactions %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="font-weight-bold small">{{ t.title|truncatechars:22 }}</div>
+                                <small class="text-muted">{{ t.category }} &bull; {{ t.date|date:"d M" }}</small>
+                            </div>
+                            <strong>${{ t.amount|floatformat:2 }}</strong>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="text-center py-3">
+                        <small class="text-muted">No transactions yet.</small><br>
+                        <a href="{% url 'budget_section:transaction_create' %}" class="btn btn-sm btn-secondary mt-2">Add Transaction</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% else %}
+<!-- Guest landing -->
+<div class="text-center py-5">
+    <i class="fas fa-chart-line fa-5x text-primary mb-4"></i>
+    <h2 class="h3 text-gray-800">Personal Finance Manager</h2>
+    <p class="text-muted mb-4">Track your income, expenses, savings, and budgets all in one place.</p>
+    <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg mr-3">Get Started</a>
+    <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-lg">Login</a>
+</div>
+{% endif %}
+
+{% endblock %}
